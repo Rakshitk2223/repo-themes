@@ -36,17 +36,26 @@ Windows are matched by folder name in the window title, so keep the default `win
 ## Install on another machine
 
 ```powershell
-git clone <this repo>
+git clone git@github.com:Rakshitk2223/repo-themes.git
 cd repo-themes
-npm run package          # builds dist/repo-themes.vsix
-code --install-extension dist/repo-themes.vsix
+python3 install.py --themes
 ```
 
-Install the theme packs too, or most cards will be empty:
+`install.py` is safe to re-run. It links the `vtheme` command (`cli/vtheme.py`), adds it to zsh
+and PowerShell, adds the Claude Code SessionStart hook that gives every new repo under
+`~/Projects` a free theme, builds and installs the extension, and with `--themes` installs the
+warm theme packs. Then reload VS Code windows, and in Claude Code open `/hooks` once.
+
+## The `vtheme` command
 
 ```powershell
-foreach ($e in "jdinhlife.gruvbox","sainnhe.everforest","mvllow.rose-pine","qufiwefefwoyn.kanagawa","beardedbear.beardedtheme","sainnhe.gruvbox-material","sainnhe.sonokai","teabyii.ayu","catppuccin.catppuccin-vsc") { code --install-extension $e }
+vtheme              # who has which theme, and which are free
+vtheme kanagawa     # give this repo that theme (refuses if another repo has it)
 ```
+
+Repos that commit `.vscode/settings.json` on purpose keep the theme local with a
+`.vscode/.gitignore` (it outranks the root `.gitignore` and hides itself), so `git status`
+and deploy checks stay clean.
 
 ## Develop
 

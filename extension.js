@@ -235,7 +235,6 @@ async function checkBackgrounds(context) {
 
 function gitNote(git) {
   if (git === 'committed') return ' Its .vscode/settings.json is committed, so this shows as a change in git.';
-  if (git === 'unignored') return ' This repo\'s .gitignore tracks .vscode/settings.json, so it shows as untracked.';
   return '';
 }
 
