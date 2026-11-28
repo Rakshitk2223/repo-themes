@@ -196,9 +196,11 @@ async function enableBackgrounds(context) {
     vscode.window.showErrorMessage(`Repo Themes could not turn on backgrounds: ${err.message}`);
     return false;
   }
+  // VS Code reads its file checksums once at launch, so only a full restart picks up the
+  // updated one. A window reload would show a (harmless) "installation appears corrupt" notice.
   const pick = await vscode.window.showInformationMessage(
-    'Backgrounds are on. Reload each open VS Code window once to see them (this one first).', 'Reload this window');
-  if (pick) vscode.commands.executeCommand('workbench.action.reloadWindow');
+    'Backgrounds are on. Quit VS Code completely and reopen it once to see them.', 'Quit VS Code now');
+  if (pick) vscode.commands.executeCommand('workbench.action.quit');
   return true;
 }
 
@@ -210,9 +212,9 @@ async function disableBackgrounds() {
     return;
   }
   const pick = await vscode.window.showInformationMessage(
-    'Backgrounds are off and VS Code is back to its original files. Your pictures are kept for next time. Reload open windows to clear them.',
-    'Reload this window');
-  if (pick) vscode.commands.executeCommand('workbench.action.reloadWindow');
+    'Backgrounds are off and VS Code is back to its original files. Your pictures are kept for next time. Quit and reopen VS Code to finish.',
+    'Quit VS Code now');
+  if (pick) vscode.commands.executeCommand('workbench.action.quit');
 }
 
 /** Keep the window script current, and notice when a VS Code update removed the patch. */
