@@ -156,6 +156,7 @@
       b.disabled = !has;
     });
     $('bg-zoom').disabled = !has;
+    document.querySelectorAll('.step').forEach((b) => { b.disabled = !has; });
     $('bg-zoom').value = String(Math.round(bgLook.zoom * 100));
     $('bg-zoom-val').textContent = `${Math.round(bgLook.zoom * 100)}%`;
     $('bg-remove').hidden = !has;
@@ -186,6 +187,25 @@
   $('bg-blur').addEventListener('input', onSlide);
   $('bg-strength').addEventListener('input', onSlide);
   $('bg-zoom').addEventListener('input', onSlide);
+
+  // - / + buttons: one step per click; hold to keep stepping.
+  document.querySelectorAll('.step').forEach((btn) => {
+    let hold = null;
+    const input = $(btn.dataset.for);
+    const step = () => {
+      if (input.disabled) return;
+      if (btn.dataset.dir === '1') input.stepUp(); else input.stepDown();
+      onSlide();
+    };
+    const stop = () => { clearTimeout(hold); clearInterval(hold); hold = null; };
+    btn.addEventListener('click', (e) => { if (e.detail === 0) step(); }); // keyboard Enter/Space
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      step();
+      hold = setTimeout(() => { hold = setInterval(step, 70); }, 400);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, stop));
+  });
   document.querySelectorAll('.seg.fit button').forEach((b) => b.addEventListener('click', () => {
     bgLook.fit = b.dataset.fit;
     document.querySelectorAll('.seg.fit button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));

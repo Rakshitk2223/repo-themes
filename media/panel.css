@@ -86,7 +86,15 @@ input[type=search] {
 .sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); gap: var(--space-4); margin-bottom: var(--space-3); }
 .sliders label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1); color: var(--text-muted); }
 .sliders output { color: var(--text); font-variant-numeric: tabular-nums; }
-.sliders input { width: 100%; accent-color: var(--accent); }
+.sliders input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.stepper { display: flex; align-items: center; gap: var(--space-2); width: 100%; }
+.step {
+  width: 24px; height: 24px; flex: none; padding: 0; line-height: 1;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--btn2-bg); color: var(--btn2-fg); cursor: pointer; font-size: var(--text-sm);
+}
+.step:hover:not(:disabled) { background: var(--btn2-bg-hover); }
+.step:disabled { opacity: .45; cursor: not-allowed; }
 .sliders input:disabled { opacity: .45; }
 
 /* Grid of swatches */
