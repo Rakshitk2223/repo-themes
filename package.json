@@ -2,7 +2,7 @@
   "name": "repo-themes",
   "displayName": "Repo Themes",
   "description": "One colour theme per repo, never shared. See every theme as a live swatch, preview it, keep it, or swap with another repo.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "local",
   "private": true,
   "license": "UNLICENSED",
@@ -12,7 +12,9 @@
   "activationEvents": ["onStartupFinished"],
   "contributes": {
     "commands": [
-      { "command": "repoThemes.open", "title": "Repo Themes: Pick a theme for this repo", "icon": "$(symbol-color)" }
+      { "command": "repoThemes.open", "title": "Repo Themes: Pick a theme for this repo", "icon": "$(symbol-color)" },
+      { "command": "repoThemes.enableBackgrounds", "title": "Repo Themes: Turn on background pictures" },
+      { "command": "repoThemes.disableBackgrounds", "title": "Repo Themes: Turn off background pictures (restore VS Code's files)" }
     ],
     "configuration": {
       "title": "Repo Themes",

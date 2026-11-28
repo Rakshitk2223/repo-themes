@@ -107,7 +107,75 @@
       return card;
     }));
     renderBar();
+    renderBg();
   }
+
+  // ---- background picture ------------------------------------------------------------
+  const bgLook = { blur: 16, strength: 0.18 };
+  let bgTimer = null;
+
+  function previewTheme() {
+    const d = state.data;
+    return d.themes.find((t) => t.id === state.selected) || d.themes.find((t) => t.id === d.current) || d.themes[0];
+  }
+
+  function paintBgPreview() {
+    const d = state.data;
+    const t = previewTheme();
+    const bg = color(t.bg, '#1e1e1e');
+    $('bg-preview-win').style.setProperty('background', bg);
+    $('bg-preview-win').replaceChildren(
+      el('div', { class: 'strip', style: { background: color(t.status, bg), color: color(t.statusFg, color(t.fg, '#cccccc')) } }, [
+        el('span', { class: 'owner', text: d.repo.name.split('/').pop() }),
+      ]),
+      snippet(t, d.repo.name.split('/').pop()),
+    );
+    const img = $('bg-preview-img');
+    const uri = d.bg && d.bg.image;
+    if (!uri || !/^https?:\/\/[^"'()\\\s]+$/.test(uri)) { img.style.setProperty('opacity', '0'); return; }
+    // The preview is a fraction of the real window, so scale the blur down to match.
+    const scale = $('bg-preview').clientWidth / Math.max(window.innerWidth, 1);
+    img.style.setProperty('background-image', `url("${uri}")`);
+    img.style.setProperty('filter', `blur(${(bgLook.blur * scale).toFixed(1)}px)`);
+    img.style.setProperty('opacity', String(bgLook.strength));
+  }
+
+  function renderBg() {
+    const d = state.data;
+    const bg = d.bg || {};
+    $('bg-off').hidden = !!bg.enabled;
+    $('bg-enable').hidden = !!bg.enabled;
+    $('bg-on').hidden = !bg.enabled;
+    const has = !!bg.image;
+    if (has) { bgLook.blur = bg.blur; bgLook.strength = bg.strength; }
+    $('bg-remove').hidden = !has;
+    $('bg-choose').textContent = has ? 'Change image…' : 'Choose image…';
+    $('bg-blur').disabled = $('bg-strength').disabled = !has;
+    $('bg-blur').value = String(bgLook.blur);
+    $('bg-strength').value = String(Math.round(bgLook.strength * 100));
+    $('bg-blur-val').textContent = `${bgLook.blur}px`;
+    $('bg-strength-val').textContent = `${Math.round(bgLook.strength * 100)}%`;
+    $('bg-hint').textContent = has
+      ? 'Changes show on this window within a second. The picture sits over the whole window, edge to edge.'
+      : 'No picture yet. A screenshot of the app this repo builds works best.';
+    paintBgPreview();
+  }
+
+  function onSlide() {
+    bgLook.blur = Number($('bg-blur').value);
+    bgLook.strength = Number($('bg-strength').value) / 100;
+    $('bg-blur-val').textContent = `${bgLook.blur}px`;
+    $('bg-strength-val').textContent = `${Math.round(bgLook.strength * 100)}%`;
+    paintBgPreview();
+    clearTimeout(bgTimer);
+    bgTimer = setTimeout(() => vscode.postMessage({ type: 'bg-look', blur: bgLook.blur, strength: bgLook.strength }), 120);
+  }
+  $('bg-blur').addEventListener('input', onSlide);
+  $('bg-strength').addEventListener('input', onSlide);
+  $('bg-choose').addEventListener('click', () => vscode.postMessage({ type: 'bg-choose' }));
+  $('bg-remove').addEventListener('click', () => vscode.postMessage({ type: 'bg-remove' }));
+  $('bg-enable').addEventListener('click', () => vscode.postMessage({ type: 'bg-enable' }));
+  window.addEventListener('resize', () => state.data && paintBgPreview());
 
   function renderBar() {
     const d = state.data;
@@ -140,6 +208,7 @@
     vscode.postMessage({ type: id === state.data.current ? 'cancel' : 'preview', id });
     document.querySelectorAll('.card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.id === id)));
     renderBar();
+    paintBgPreview();
   });
   $('apply').addEventListener('click', () => {
     const o = ownerOf(state.selected);

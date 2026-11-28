@@ -65,6 +65,29 @@ input[type=search] {
 .seg button[aria-checked=true] { background: var(--btn2-bg); color: var(--btn2-fg); }
 .check { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-muted); cursor: pointer; }
 
+/* Background picture section */
+.bg {
+  display: grid; grid-template-columns: 300px 1fr; gap: var(--space-5); align-items: start;
+  padding: var(--space-4); margin-bottom: var(--space-5);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+}
+.bg-preview { position: relative; overflow: hidden; border-radius: var(--radius-md); }
+.bg-preview .win { outline: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.bg-preview .win pre { padding-bottom: var(--space-6); }
+.bg-preview-img {
+  position: absolute; inset: -12px; pointer-events: none;
+  background-size: cover; background-position: center; opacity: 0;
+  transition: opacity var(--base) var(--ease);
+}
+.bg-body h2 { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 600; }
+.bg-body p { margin: 0 0 var(--space-3); max-width: 60ch; line-height: 1.5; }
+.bg-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: var(--space-4); margin-bottom: var(--space-3); }
+.sliders label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1); color: var(--text-muted); }
+.sliders output { color: var(--text); font-variant-numeric: tabular-nums; }
+.sliders input { width: 100%; accent-color: var(--accent); }
+.sliders input:disabled { opacity: .45; }
+
 /* Grid of swatches */
 .grid {
   display: grid; gap: var(--space-4);
@@ -131,6 +154,8 @@ input[type=search] {
   .head h1 { font-size: var(--text-lg); }
   .controls, input[type=search] { width: 100%; }
   .grid { grid-template-columns: 1fr; }
+  .bg { grid-template-columns: 1fr; }
+  .sliders { grid-template-columns: 1fr; }
   .bar { padding: var(--space-3) var(--space-4); }
   .bar-actions { width: 100%; }
   .bar-actions .btn { flex: 1; }

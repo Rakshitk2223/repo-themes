@@ -6,6 +6,8 @@ const crypto = require('crypto');
 const { collectThemes } = require('./lib/themes');
 const { scanRepos, readTheme, writeTheme, keepOutOfGit, expandHome } = require('./lib/repos');
 const { renderHtml } = require('./lib/html');
+const bg = require('./lib/background');
+const fs = require('fs');
 
 const KEY = 'workbench.colorTheme';
 let panel = null;
@@ -44,7 +46,18 @@ function updateStatus() {
   statusItem.show();
 }
 
-function payload(repo, current) {
+function bgInfo(repo, webview) {
+  const enabled = bg.isPatched(vscode.env.appRoot);
+  const b = bg.getBackground(repo);
+  return {
+    enabled,
+    image: b && webview ? webview.asWebviewUri(vscode.Uri.file(b.imagePath)).toString() : null,
+    blur: b ? b.blur : 16,
+    strength: b ? b.strength : 0.18,
+  };
+}
+
+function payload(repo, current, webview) {
   const root = projectsRoot();
   const owners = {};
   for (const r of scanRepos(root)) {
@@ -56,6 +69,7 @@ function payload(repo, current) {
     current,
     owners,
     themes: themes(),
+    bg: bgInfo(repo, webview),
   };
 }
 
@@ -73,8 +87,9 @@ function openPanel(context) {
   const media = vscode.Uri.joinPath(context.extensionUri, 'media');
   panel = vscode.window.createWebviewPanel('repoThemes', 'Repo Themes', vscode.ViewColumn.Active, {
     enableScripts: true,
-    localResourceRoots: [media],
+    localResourceRoots: [media, vscode.Uri.file(bg.STORE_IMAGES)],
   });
+  fs.mkdirSync(bg.STORE_IMAGES, { recursive: true });
   panel.iconPath = new vscode.ThemeIcon('symbol-color');
   const nonce = crypto.randomBytes(16).toString('base64');
   panel.webview.html = renderHtml({
@@ -84,11 +99,39 @@ function openPanel(context) {
     nonce,
   });
 
-  const send = (reset = false) => panel && panel.webview.postMessage({ type: 'data', reset, payload: payload(repo, kept) });
+  const send = (reset = false) => panel && panel.webview.postMessage({ type: 'data', reset, payload: payload(repo, kept, panel.webview) });
 
   panel.webview.onDidReceiveMessage(async (msg) => {
     try {
       if (msg.type === 'ready') return send();
+
+      if (msg.type === 'bg-enable') {
+        await enableBackgrounds(context);
+        return send();
+      }
+      if (msg.type === 'bg-choose') {
+        const picked = await vscode.window.showOpenDialog({
+          canSelectMany: false,
+          openLabel: 'Use as background',
+          title: 'Choose a background picture for this repo',
+          defaultUri: vscode.Uri.file(path.join(require('os').homedir(), 'Desktop')),
+          filters: { Images: ['png', 'jpg', 'jpeg', 'webp', 'heic', 'gif', 'tiff'] },
+        });
+        if (!picked || !picked.length) return;
+        bg.setImage(repo, picked[0].fsPath);
+        bg.sync(vscode.env.appRoot);
+        return send();
+      }
+      if (msg.type === 'bg-look') {
+        bg.setLook(repo, { blur: Number(msg.blur), strength: Number(msg.strength) });
+        bg.sync(vscode.env.appRoot);
+        return;
+      }
+      if (msg.type === 'bg-remove') {
+        bg.removeBackground(repo);
+        bg.sync(vscode.env.appRoot);
+        return send();
+      }
 
       if (msg.type === 'preview') {
         previewing = msg.id;
@@ -146,6 +189,46 @@ function openPanel(context) {
   });
 }
 
+async function enableBackgrounds(context) {
+  try {
+    bg.patch(vscode.env.appRoot, context.extensionPath);
+  } catch (err) {
+    vscode.window.showErrorMessage(`Repo Themes could not turn on backgrounds: ${err.message}`);
+    return false;
+  }
+  const pick = await vscode.window.showInformationMessage(
+    'Backgrounds are on. Reload each open VS Code window once to see them (this one first).', 'Reload this window');
+  if (pick) vscode.commands.executeCommand('workbench.action.reloadWindow');
+  return true;
+}
+
+async function disableBackgrounds() {
+  try {
+    bg.unpatch(vscode.env.appRoot);
+  } catch (err) {
+    vscode.window.showErrorMessage(`Repo Themes could not turn off backgrounds: ${err.message}`);
+    return;
+  }
+  const pick = await vscode.window.showInformationMessage(
+    'Backgrounds are off and VS Code is back to its original files. Your pictures are kept for next time. Reload open windows to clear them.',
+    'Reload this window');
+  if (pick) vscode.commands.executeCommand('workbench.action.reloadWindow');
+}
+
+/** Keep the window script current, and notice when a VS Code update removed the patch. */
+async function checkBackgrounds(context) {
+  const appRoot = vscode.env.appRoot;
+  const hasPictures = Object.keys(bg.readStore().repos).length > 0;
+  if (bg.isPatched(appRoot)) {
+    try { bg.patch(appRoot, context.extensionPath); } catch { /* read-only install: leave it */ }
+    return;
+  }
+  if (!hasPictures) return;
+  const pick = await vscode.window.showInformationMessage(
+    'A VS Code update removed your repo background pictures. Turn them back on?', 'Turn back on', 'Not now');
+  if (pick === 'Turn back on') enableBackgrounds(context);
+}
+
 function gitNote(git) {
   if (git === 'committed') return ' Its .vscode/settings.json is committed, so this shows as a change in git.';
   if (git === 'unignored') return ' This repo\'s .gitignore tracks .vscode/settings.json, so it shows as untracked.';
@@ -159,10 +242,13 @@ function activate(context) {
   context.subscriptions.push(
     statusItem,
     vscode.commands.registerCommand('repoThemes.open', () => openPanel(context)),
+    vscode.commands.registerCommand('repoThemes.enableBackgrounds', () => enableBackgrounds(context)),
+    vscode.commands.registerCommand('repoThemes.disableBackgrounds', () => disableBackgrounds()),
     vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration(KEY)) updateStatus(); }),
     vscode.extensions.onDidChange(() => { themeCache = null; updateStatus(); }),
   );
   updateStatus();
+  checkBackgrounds(context);
 }
 
 function deactivate() {}

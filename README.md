@@ -13,6 +13,23 @@ Themes are stored in each repo's `.vscode/settings.json` (`workbench.colorTheme`
 out of git via `.git/info/exclude`. Uniqueness is checked across every git repo under
 `repoThemes.projectsRoot` (default `~/Projects`).
 
+## Background pictures
+
+The panel's **Background picture** section puts a blurred image (a screenshot of the app,
+say) behind this repo's window, edge to edge. **Choose image…** opens Finder; **Blur** and
+**Strength** sliders apply live to the real window within a second; it is remembered per repo
+in `~/.repo-themes/`.
+
+How: VS Code has no setting for this, so **Turn on backgrounds** adds one `<script>` tag to
+VS Code's `workbench.html` (and updates VS Code's own checksum for that file, so there is no
+"corrupt installation" warning). The script tags a full-window layer with the window title and
+reloads a small generated stylesheet; it never injects HTML. Backups sit next to the patched
+files (`*.repo-themes.bak`). VS Code updates replace the app and remove the patch: the
+extension notices on startup and offers to turn it back on. To undo completely, run
+**Repo Themes: Turn off background pictures** from the Command Palette.
+
+Windows are matched by folder name in the window title, so keep the default `window.title`.
+
 ## Install on another machine
 
 ```powershell

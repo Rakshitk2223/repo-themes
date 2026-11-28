@@ -2,6 +2,7 @@
 // so it can be screenshotted in a browser. Writes dev/out/preview.html.
 //   node dev/preview.js [repo-name]
 const fs = require('fs');
+fs.mkdirSync(require('path').join(__dirname, 'out'), { recursive: true });
 const os = require('os');
 const path = require('path');
 const { collectThemes } = require('../lib/themes');
@@ -33,7 +34,13 @@ const repos = scanRepos(root);
 const want = process.argv[2] || 'work/genaicentral';
 const me = repos.find((r) => r.name === want) || repos[0];
 const owners = Object.fromEntries(repos.filter((r) => r.theme && r !== me).map((r) => [r.theme, r.name]));
-const data = { repo: { path: me.path, name: me.name }, current: me.theme, owners, themes: collectThemes(exts) };
+// Optional: node dev/preview.js <repo> <image> [off] shows the background section with a picture.
+const img = process.argv[3];
+if (img && img !== '-') fs.copyFileSync(img, path.join(__dirname, 'out', 'bg.jpg'));
+const bgState = process.argv[4] === 'off'
+  ? { enabled: false, image: null, blur: 16, strength: 0.18 }
+  : { enabled: true, image: img && img !== '-' ? 'http://127.0.0.1:8766/dev/out/bg.jpg' : null, blur: 18, strength: 0.3 };
+const data = { repo: { path: me.path, name: me.name }, current: me.theme, owners, themes: collectThemes(exts), bg: bgState };
 const mine = data.themes.find((t) => t.id === me.theme) || data.themes[0];
 
 // Stand-in for the --vscode-* variables VS Code injects, taken from the repo's own theme.
