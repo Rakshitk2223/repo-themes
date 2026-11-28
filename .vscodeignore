@@ -2,3 +2,5 @@ dev/**
 .gitignore
 cli/**
 install.py
+.vscode/**
+.ruff_cache/**
