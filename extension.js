@@ -54,6 +54,8 @@ function bgInfo(repo, webview) {
     image: b && webview ? webview.asWebviewUri(vscode.Uri.file(b.imagePath)).toString() : null,
     blur: b ? b.blur : 16,
     strength: b ? b.strength : 0.18,
+    fit: b ? b.fit : 'cover',
+    zoom: b ? b.zoom : 1,
   };
 }
 
@@ -123,7 +125,7 @@ function openPanel(context) {
         return send();
       }
       if (msg.type === 'bg-look') {
-        bg.setLook(repo, { blur: Number(msg.blur), strength: Number(msg.strength) });
+        bg.setLook(repo, { blur: Number(msg.blur), strength: Number(msg.strength), fit: msg.fit, zoom: Number(msg.zoom) });
         bg.sync(vscode.env.appRoot);
         return;
       }

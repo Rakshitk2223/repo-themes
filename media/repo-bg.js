@@ -10,9 +10,10 @@
   const layer = document.createElement('div');
   layer.id = 'repo-themes-bg';
   Object.assign(layer.style, {
-    position: 'fixed', inset: '-60px', zIndex: '100000', pointerEvents: 'none',
-    backgroundSize: 'cover', backgroundPosition: 'center',
-    transition: 'opacity 300ms ease, filter 200ms ease',
+    // Size, zoom and edges come from backgrounds.css so the panel can change them live.
+    position: 'fixed', zIndex: '100000', pointerEvents: 'none',
+    backgroundRepeat: 'no-repeat', backgroundPosition: 'center',
+    transition: 'opacity 300ms ease, filter 200ms ease, transform 200ms ease, inset 200ms ease',
   });
   layer.setAttribute('aria-hidden', 'true');
   let sheet = null;

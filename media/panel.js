@@ -111,7 +111,7 @@
   }
 
   // ---- background picture ------------------------------------------------------------
-  const bgLook = { blur: 16, strength: 0.18 };
+  const bgLook = { blur: 16, strength: 0.18, fit: 'cover', zoom: 1 };
   let bgTimer = null;
 
   function previewTheme() {
@@ -138,6 +138,9 @@
     img.style.setProperty('background-image', `url("${uri}")`);
     img.style.setProperty('filter', `blur(${(bgLook.blur * scale).toFixed(1)}px)`);
     img.style.setProperty('opacity', String(bgLook.strength));
+    img.style.setProperty('background-size', bgLook.fit === 'contain' ? 'contain' : 'cover');
+    img.style.setProperty('transform', `scale(${bgLook.zoom})`);
+    img.style.setProperty('inset', `-${(bgLook.blur * 2 * scale).toFixed(1)}px`);
   }
 
   function renderBg() {
@@ -147,7 +150,14 @@
     $('bg-enable').hidden = !!bg.enabled;
     $('bg-on').hidden = !bg.enabled;
     const has = !!bg.image;
-    if (has) { bgLook.blur = bg.blur; bgLook.strength = bg.strength; }
+    if (has) { bgLook.blur = bg.blur; bgLook.strength = bg.strength; bgLook.fit = bg.fit || 'cover'; bgLook.zoom = bg.zoom || 1; }
+    document.querySelectorAll('.seg.fit button').forEach((b) => {
+      b.setAttribute('aria-checked', String(b.dataset.fit === bgLook.fit));
+      b.disabled = !has;
+    });
+    $('bg-zoom').disabled = !has;
+    $('bg-zoom').value = String(Math.round(bgLook.zoom * 100));
+    $('bg-zoom-val').textContent = `${Math.round(bgLook.zoom * 100)}%`;
     $('bg-remove').hidden = !has;
     $('bg-choose').textContent = has ? 'Change image…' : 'Choose image…';
     $('bg-blur').disabled = $('bg-strength').disabled = !has;
@@ -165,14 +175,22 @@
   function onSlide() {
     bgLook.blur = Number($('bg-blur').value);
     bgLook.strength = (100 - Number($('bg-strength').value)) / 100;
+    bgLook.zoom = Number($('bg-zoom').value) / 100;
+    $('bg-zoom-val').textContent = `${Math.round(bgLook.zoom * 100)}%`;
     $('bg-blur-val').textContent = `${bgLook.blur}px`;
     $('bg-strength-val').textContent = `${100 - Math.round(bgLook.strength * 100)}%`;
     paintBgPreview();
     clearTimeout(bgTimer);
-    bgTimer = setTimeout(() => vscode.postMessage({ type: 'bg-look', blur: bgLook.blur, strength: bgLook.strength }), 120);
+    bgTimer = setTimeout(() => vscode.postMessage({ type: 'bg-look', ...bgLook }), 120);
   }
   $('bg-blur').addEventListener('input', onSlide);
   $('bg-strength').addEventListener('input', onSlide);
+  $('bg-zoom').addEventListener('input', onSlide);
+  document.querySelectorAll('.seg.fit button').forEach((b) => b.addEventListener('click', () => {
+    bgLook.fit = b.dataset.fit;
+    document.querySelectorAll('.seg.fit button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    onSlide();
+  }));
   $('bg-choose').addEventListener('click', () => vscode.postMessage({ type: 'bg-choose' }));
   $('bg-remove').addEventListener('click', () => vscode.postMessage({ type: 'bg-remove' }));
   $('bg-enable').addEventListener('click', () => vscode.postMessage({ type: 'bg-enable' }));
@@ -223,9 +241,9 @@
   $('cancel').addEventListener('click', cancel);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.selected) cancel(); });
 
-  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg:not(.fit) button').forEach((b) => b.addEventListener('click', () => {
     state.filter = b.dataset.filter;
-    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    document.querySelectorAll('.seg:not(.fit) button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
     render();
   }));
   $('search').addEventListener('input', (e) => { state.query = e.target.value; render(); });

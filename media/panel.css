@@ -75,14 +75,15 @@ input[type=search] {
 .bg-preview .win { outline: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
 .bg-preview .win pre { padding-bottom: var(--space-6); }
 .bg-preview-img {
-  position: absolute; inset: -12px; pointer-events: none;
-  background-size: cover; background-position: center; opacity: 0;
-  transition: opacity var(--base) var(--ease);
+  position: absolute; inset: 0; pointer-events: none;
+  background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0;
+  transition: opacity var(--base) var(--ease), transform var(--base) var(--ease);
 }
 .bg-body h2 { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 600; }
 .bg-body p { margin: 0 0 var(--space-3); max-width: 60ch; line-height: 1.5; }
 .bg-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
-.sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: var(--space-4); margin-bottom: var(--space-3); }
+.seg.fit { margin-bottom: var(--space-4); }
+.sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); gap: var(--space-4); margin-bottom: var(--space-3); }
 .sliders label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1); color: var(--text-muted); }
 .sliders output { color: var(--text); font-variant-numeric: tabular-nums; }
 .sliders input { width: 100%; accent-color: var(--accent); }

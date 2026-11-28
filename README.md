@@ -17,7 +17,8 @@ out of git via `.git/info/exclude`. Uniqueness is checked across every git repo 
 
 The panel's **Background picture** section puts a blurred image (a screenshot of the app,
 say) behind this repo's window, edge to edge. **Choose image…** opens Finder; **Blur** and
-**Window opacity** (100% = plain theme, lower = more picture) apply live to the real window within a second; it is remembered per repo
+**Window opacity** (100% = plain theme, lower = more picture), **Fill window / Whole picture**
+and **Zoom** apply live to the real window within a second; it is remembered per repo
 in `~/.repo-themes/`.
 
 How: VS Code has no setting for this, so **Turn on backgrounds** adds one `<script>` tag to
