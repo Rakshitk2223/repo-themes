@@ -1,0 +1,138 @@
+/* Structure: fixed scale. Colour roles map onto VS Code's own theme variables, so the
+   panel repaints with whatever theme is being previewed. The only colours not taken from
+   VS Code are inside each swatch, which are the swatch's own theme. */
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px; --text-2xl: 32px;
+  --radius-sm: 3px; --radius-md: 6px;
+  --fast: 120ms; --base: 200ms; --ease: cubic-bezier(.2, .7, .2, 1);
+
+  --bg: var(--vscode-editor-background, #1e1e1e);
+  --surface: var(--vscode-sideBar-background, #252526);
+  --border: var(--vscode-panel-border, var(--vscode-widget-border, #3c3c3c));
+  --text: var(--vscode-foreground, #cccccc);
+  --text-muted: var(--vscode-descriptionForeground, #9d9d9d);
+  --accent: var(--vscode-focusBorder, #007fd4);
+  --btn-bg: var(--vscode-button-background, #0e639c);
+  --btn-fg: var(--vscode-button-foreground, #ffffff);
+  --btn-bg-hover: var(--vscode-button-hoverBackground, #1177bb);
+  --btn2-bg: var(--vscode-button-secondaryBackground, #3a3d41);
+  --btn2-fg: var(--vscode-button-secondaryForeground, #cccccc);
+  --btn2-bg-hover: var(--vscode-button-secondaryHoverBackground, #45494e);
+  --input-bg: var(--vscode-input-background, #3c3c3c);
+  --input-fg: var(--vscode-input-foreground, #cccccc);
+  --input-border: var(--vscode-input-border, transparent);
+
+  --font-ui: var(--vscode-font-family, -apple-system, system-ui, sans-serif);
+  --font-code: var(--vscode-editor-font-family, Menlo, monospace);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  padding: var(--space-5) var(--space-5) 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+.muted { color: var(--text-muted); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Header */
+.head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: var(--space-4); margin-bottom: var(--space-5);
+}
+.head h1 { margin: 0; font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+.head p { margin: var(--space-1) 0 0; font-size: var(--text-md); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+input[type=search] {
+  width: 200px; padding: var(--space-1) var(--space-2);
+  background: var(--input-bg); color: var(--input-fg);
+  border: 1px solid var(--input-border); border-radius: var(--radius-sm); font: inherit;
+}
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.seg button {
+  background: transparent; border: 0; padding: var(--space-1) var(--space-3); cursor: pointer;
+  color: var(--text-muted);
+}
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button:hover { color: var(--text); }
+.seg button[aria-checked=true] { background: var(--btn2-bg); color: var(--btn2-fg); }
+.check { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-muted); cursor: pointer; }
+
+/* Grid of swatches */
+.grid {
+  display: grid; gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  padding-bottom: 96px; /* room for the action bar */
+}
+.card {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  border-radius: var(--radius-md);
+}
+.card .win {
+  border-radius: var(--radius-md); overflow: hidden;
+  outline: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  transition: outline-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.card:hover .win { outline-color: color-mix(in srgb, var(--text) 40%, transparent); }
+.card[aria-pressed=true] .win { outline: 2px solid var(--accent); }
+.card.taken .win { opacity: .72; }
+.card.taken:hover .win, .card.taken[aria-pressed=true] .win { opacity: 1; }
+
+/* Inside a swatch every colour is the swatch theme's own, set inline from data. */
+.win .strip {
+  display: flex; justify-content: space-between; gap: var(--space-2);
+  padding: 3px var(--space-2); font-size: 11px; line-height: 1.4;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.win .strip .owner { overflow: hidden; text-overflow: ellipsis; }
+.win pre {
+  margin: 0; padding: var(--space-2) var(--space-2) var(--space-3);
+  font-family: var(--font-code); font-size: 11.5px; line-height: 1.55;
+  white-space: pre; overflow: hidden;
+}
+.win .ln { display: inline-block; width: 1.6em; opacity: .55; user-select: none; }
+
+.card .meta { display: flex; flex-direction: column; padding: 0 var(--space-1); }
+.card .name { font-size: var(--text-sm); font-weight: 600; }
+.card .ext { font-size: var(--text-xs); color: var(--text-muted); }
+
+.empty { text-align: center; padding: var(--space-7) 0; }
+
+/* Action bar: appears only while previewing */
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  background: var(--surface); border-top: 1px solid var(--border);
+}
+.bar-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bar-text strong { font-size: var(--text-md); font-weight: 600; }
+.bar-actions { display: flex; gap: var(--space-2); }
+.btn {
+  border: 0; border-radius: var(--radius-sm); padding: var(--space-2) var(--space-4);
+  cursor: pointer; font-weight: 500; transition: background var(--fast) var(--ease);
+}
+.btn.primary { background: var(--btn-bg); color: var(--btn-fg); }
+.btn.primary:hover:not(:disabled) { background: var(--btn-bg-hover); }
+.btn.secondary { background: var(--btn2-bg); color: var(--btn2-fg); }
+.btn.secondary:hover { background: var(--btn2-bg-hover); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+@media (max-width: 520px) {
+  body { padding: var(--space-4) var(--space-4) 0; }
+  .head h1 { font-size: var(--text-lg); }
+  .controls, input[type=search] { width: 100%; }
+  .grid { grid-template-columns: 1fr; }
+  .bar { padding: var(--space-3) var(--space-4); }
+  .bar-actions { width: 100%; }
+  .bar-actions .btn { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

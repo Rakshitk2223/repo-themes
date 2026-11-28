@@ -1,0 +1,32 @@
+{
+  "name": "repo-themes",
+  "displayName": "Repo Themes",
+  "description": "One colour theme per repo, never shared. See every theme as a live swatch, preview it, keep it, or swap with another repo.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Themes", "Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "repoThemes.open", "title": "Repo Themes: Pick a theme for this repo", "icon": "$(symbol-color)" }
+    ],
+    "configuration": {
+      "title": "Repo Themes",
+      "properties": {
+        "repoThemes.projectsRoot": {
+          "type": "string",
+          "default": "~/Projects",
+          "description": "Folder that holds your repos. Themes are kept unique across every repo under it."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "mkdir -p dist && npx --yes @vscode/vsce@3 package --allow-missing-repository --skip-license -o dist/repo-themes.vsix",
+    "preview": "node dev/preview.js"
+  }
+}

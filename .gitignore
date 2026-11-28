@@ -1,0 +1,4 @@
+dist/
+dev/out/
+node_modules/
+*.vsix
