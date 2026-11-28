@@ -152,20 +152,21 @@
     $('bg-choose').textContent = has ? 'Change image…' : 'Choose image…';
     $('bg-blur').disabled = $('bg-strength').disabled = !has;
     $('bg-blur').value = String(bgLook.blur);
-    $('bg-strength').value = String(Math.round(bgLook.strength * 100));
+    // Stored as picture strength; shown as window opacity (100% = solid theme, lower = more picture).
+    $('bg-strength').value = String(100 - Math.round(bgLook.strength * 100));
     $('bg-blur-val').textContent = `${bgLook.blur}px`;
-    $('bg-strength-val').textContent = `${Math.round(bgLook.strength * 100)}%`;
+    $('bg-strength-val').textContent = `${100 - Math.round(bgLook.strength * 100)}%`;
     $('bg-hint').textContent = has
-      ? 'Changes show on this window within a second. The picture sits over the whole window, edge to edge.'
+      ? 'Lower window opacity shows more of the picture. Changes reach this window within a second.'
       : 'No picture yet. A screenshot of the app this repo builds works best.';
     paintBgPreview();
   }
 
   function onSlide() {
     bgLook.blur = Number($('bg-blur').value);
-    bgLook.strength = Number($('bg-strength').value) / 100;
+    bgLook.strength = (100 - Number($('bg-strength').value)) / 100;
     $('bg-blur-val').textContent = `${bgLook.blur}px`;
-    $('bg-strength-val').textContent = `${Math.round(bgLook.strength * 100)}%`;
+    $('bg-strength-val').textContent = `${100 - Math.round(bgLook.strength * 100)}%`;
     paintBgPreview();
     clearTimeout(bgTimer);
     bgTimer = setTimeout(() => vscode.postMessage({ type: 'bg-look', blur: bgLook.blur, strength: bgLook.strength }), 120);
